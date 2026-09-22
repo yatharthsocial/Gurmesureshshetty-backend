@@ -1,5 +1,6 @@
 import express from 'express'
 import cors from 'cors'
+import helmet from 'helmet'
 import { healthRouter } from './routes/health.js'
 import { grievancesRouter } from './routes/grievances.js'
 import { adminAuthRouter } from './routes/adminAuth.js'
@@ -15,6 +16,15 @@ const allowedOrigins = (process.env.CORS_ORIGIN || '')
 
 export const app = express()
 
+app.use(
+  helmet({
+    // This is a JSON-only API (no HTML served), so a CSP is irrelevant here.
+    contentSecurityPolicy: false,
+    // Response payloads (JSON) and Cloudinary image URLs must remain loadable
+    // by the frontend/admin on other origins.
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  }),
+)
 app.use(
   cors({
     origin(origin, callback) {

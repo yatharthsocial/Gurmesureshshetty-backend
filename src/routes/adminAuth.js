@@ -2,10 +2,11 @@ import { Router } from 'express'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { prisma } from '../lib/prisma.js'
+import { loginLimiter } from '../middleware/rateLimiters.js'
 
 export const adminAuthRouter = Router()
 
-adminAuthRouter.post('/login', async (req, res, next) => {
+adminAuthRouter.post('/login', loginLimiter, async (req, res, next) => {
   try {
     const { email, password } = req.body || {}
 
