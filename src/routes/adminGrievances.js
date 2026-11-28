@@ -7,6 +7,18 @@ const PAGE_SIZE = 20
 const VALID_STATUSES = ['new', 'in_progress', 'resolved']
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+const GRIEVANCE_DETAIL_SELECT = {
+  id: true,
+  name: true,
+  phone: true,
+  panchayat: true,
+  issueType: true,
+  details: true,
+  imageUrl: true,
+  status: true,
+  createdAt: true,
+}
+
 function parsePage(raw) {
   const n = parseInt(raw, 10)
   return Number.isInteger(n) && n > 0 ? n : 1
@@ -117,17 +129,7 @@ adminGrievancesRouter.get('/grievances/:id', async (req, res, next) => {
 
     const grievance = await prisma.grievance.findUnique({
       where: { id },
-      select: {
-        id: true,
-        name: true,
-        phone: true,
-        panchayat: true,
-        issueType: true,
-        details: true,
-        imageUrl: true,
-        status: true,
-        createdAt: true,
-      },
+      select: GRIEVANCE_DETAIL_SELECT,
     })
 
     if (!grievance) {
@@ -158,17 +160,7 @@ adminGrievancesRouter.patch('/grievances/:id/status', async (req, res, next) => 
     const grievance = await prisma.grievance.update({
       where: { id },
       data: { status },
-      select: {
-        id: true,
-        name: true,
-        phone: true,
-        panchayat: true,
-        issueType: true,
-        details: true,
-        imageUrl: true,
-        status: true,
-        createdAt: true,
-      },
+      select: GRIEVANCE_DETAIL_SELECT,
     })
 
     res.json(grievance)

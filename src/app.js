@@ -16,6 +16,12 @@ const allowedOrigins = (process.env.CORS_ORIGIN || '')
 
 export const app = express()
 
+// Railway sits in front of this app as a reverse proxy, so req.ip must come
+// from the first X-Forwarded-For hop — otherwise every request resolves to
+// Railway's edge IP and the rate limiters below key on one shared bucket
+// for all visitors instead of one bucket per visitor.
+app.set('trust proxy', 1)
+
 app.use(
   helmet({
     // This is a JSON-only API (no HTML served), so a CSP is irrelevant here.
